@@ -35,7 +35,7 @@ services:
     container_name: saas_api
     volumes:
       - ../saas-api:/var/www
-      - vendor_volume:/var/www/vendor
+      - ../saas-docker/api/entrypoint.sh:/usr/local/bin/entrypoint.sh:ro
     environment:
       APP_ENV: local
       APP_DEBUG: "true"

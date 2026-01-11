@@ -75,3 +75,7 @@
         - Senha: 123456
   - API
     - http://localhost:8000
+
+### Comandos úteis
+  - Limpar o Docker
+    - docker system prune -a --volumes
