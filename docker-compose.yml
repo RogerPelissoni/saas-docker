@@ -71,9 +71,9 @@ services:
       - "3000:3000"
     volumes:
       - ../saas-nuxt:/app
-      - /app/node_modules
+      - ../saas-docker/nuxt/entrypoint.sh:/usr/local/bin/entrypoint.sh:ro
     environment:
-      - CHOKIDAR_USEPOLLING=true
+      CHOKIDAR_USEPOLLING: "true"
     networks:
       - saas_network
     depends_on:
