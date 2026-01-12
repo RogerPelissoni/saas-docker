@@ -82,6 +82,3 @@ services:
 networks:
   saas_network:
     driver: bridge
-
-volumes:
-  vendor_volume:
