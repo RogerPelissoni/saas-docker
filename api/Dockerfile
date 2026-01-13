@@ -22,6 +22,8 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 RUN groupadd -g ${GID} appgroup \
   && useradd -u ${UID} -g appgroup -m appuser
 
+USER appuser
+
 EXPOSE 9000
 
 ENTRYPOINT ["sh", "/usr/local/bin/entrypoint.sh"]

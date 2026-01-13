@@ -1,8 +1,19 @@
 FROM node:20-alpine
 
+ARG UID=1000
+ARG GID=1000
+
 WORKDIR /app
 
+# Ajusta UID/GID do usuário node para bater com o host
+RUN set -eux; \
+  deluser node || true; \
+  addgroup -g ${GID} node; \
+  adduser -D -u ${UID} -G node node
+
 RUN npm install -g pnpm
+
+USER appuser
 
 EXPOSE 3000
 

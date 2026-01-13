@@ -32,7 +32,11 @@ services:
     build:
       context: ../saas-api
       dockerfile: ../saas-docker/api/Dockerfile
+      args:
+        UID: ${UID}
+        GID: ${GID}
     container_name: saas_api
+    user: "${UID}:${GID}"
     volumes:
       - ../saas-api:/var/www
       - ../saas-docker/api/entrypoint.sh:/usr/local/bin/entrypoint.sh:ro
@@ -66,6 +70,10 @@ services:
     build:
       context: ../saas-nuxt
       dockerfile: ../saas-docker/nuxt/Dockerfile
+      args:
+        UID: ${UID}
+        GID: ${GID}
+    user: "${UID}:${GID}"
     container_name: saas_nuxt
     ports:
       - "3000:3000"
