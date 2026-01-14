@@ -30,8 +30,8 @@ services:
 
   api:
     build:
-      context: ../saas-api
-      dockerfile: ../saas-docker/api/Dockerfile
+      context: ..
+      dockerfile: ./saas-docker/api/Dockerfile
       args:
         UID: ${UID}
         GID: ${GID}
@@ -39,7 +39,6 @@ services:
     user: "${UID}:${GID}"
     volumes:
       - ../saas-api:/var/www
-      - ../saas-docker/api/entrypoint.sh:/usr/local/bin/entrypoint.sh:ro
     environment:
       APP_ENV: local
       APP_DEBUG: "true"
