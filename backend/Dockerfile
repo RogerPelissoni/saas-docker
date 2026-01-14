@@ -20,9 +20,9 @@ RUN apk add --no-cache \
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 # PHP-FPM overrides - prefixo zz- garante que seja carregado por último
-COPY saas-docker/api/php/www.conf /usr/local/etc/php-fpm.d/zz-www.conf
+COPY saas-docker/backend/php/www.conf /usr/local/etc/php-fpm.d/zz-www.conf
 # Entrypoint
-COPY saas-docker/api/entrypoint.sh /usr/local/bin/entrypoint.sh
+COPY saas-docker/backend/entrypoint.sh /usr/local/bin/entrypoint.sh
 
 RUN groupadd -g ${GID} appgroup \
   && useradd -u ${UID} -g appgroup -m appuser

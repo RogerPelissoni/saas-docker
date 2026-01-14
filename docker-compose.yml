@@ -1,7 +1,7 @@
 services:
   db:
     image: mysql:5.7
-    container_name: saas_db
+    container_name: db
     command: >
       --innodb_flush_log_at_trx_commit=0 --innodb_buffer_pool_size=256M --innodb_log_buffer_size=16M --max_connections=1000 --sql_mode="" --skip-log-bin
     ports:
@@ -12,7 +12,7 @@ services:
     volumes:
       - ../saas-database:/var/lib/mysql
     networks:
-      - saas_network
+      - main_network
     healthcheck:
       test:
         [
@@ -28,64 +28,76 @@ services:
       timeout: 20s
       retries: 10
 
-  api:
+  backend:
+    container_name: backend
     build:
       context: ..
-      dockerfile: ./saas-docker/api/Dockerfile
+      dockerfile: ./saas-docker/backend/Dockerfile
       args:
         UID: ${UID}
         GID: ${GID}
-    container_name: saas_api
     user: "${UID}:${GID}"
     volumes:
       - ../saas-api:/var/www
     environment:
+      # System
       APP_ENV: local
       APP_DEBUG: "true"
+      # Database
+      DB_CONNECTION: mysql
       DB_HOST: db
+      DB_PORT: 3306
       DB_DATABASE: saas
       DB_USERNAME: root
       DB_PASSWORD: admin
+      # Cache - Queue
+      CACHE_STORE: database
+      QUEUE_CONNECTION: database
+      SESSION_DRIVER: database
+      # Logs
+      LOG_CHANNEL: stack
+      LOG_LEVEL: debug
     networks:
-      - saas_network
+      - main_network
     depends_on:
       db:
         condition: service_healthy
 
   nginx:
     image: nginx:alpine
-    container_name: saas_nginx
+    container_name: nginx
     ports:
       - "8000:80"
     volumes:
-      - ../saas-api:/var/www
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
     depends_on:
-      - api
+      - backend
     networks:
-      - saas_network
+      - main_network
 
   frontend:
+    container_name: frontend
     build:
-      context: ../saas-nuxt
-      dockerfile: ../saas-docker/nuxt/Dockerfile
+      context: ..
+      dockerfile: ./saas-docker/frontend/Dockerfile
       args:
         UID: ${UID}
         GID: ${GID}
     user: "${UID}:${GID}"
-    container_name: saas_nuxt
     ports:
       - "3000:3000"
     volumes:
       - ../saas-nuxt:/app
-      - ../saas-docker/nuxt/entrypoint.sh:/usr/local/bin/entrypoint.sh:ro
     environment:
       CHOKIDAR_USEPOLLING: "true"
+      API_PATH: http://nginx:80
+      PAGE_PATH: http://127.0.0.1:3000
+      BASE_URL: /
     networks:
-      - saas_network
+      - main_network
     depends_on:
-      - api
+      - backend
 
 networks:
-  saas_network:
+  main_network:
     driver: bridge

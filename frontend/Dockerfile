@@ -13,6 +13,9 @@ RUN set -eux; \
 
 RUN npm install -g pnpm
 
+# Entrypoint
+COPY saas-docker/frontend/entrypoint.sh /usr/local/bin/entrypoint.sh
+
 USER appuser
 
 EXPOSE 3000
